@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Photo Gallery</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the gallery */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style for focused thumbnails to make keyboard navigation clear */
+        .thumbnail:focus {
+            outline: 3px solid #3b82f6; /* A clear blue outline */
+            outline-offset: 3px;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.4);
+        }
+        /* Ensure main image doesn't exceed its container height on various screens */
+        #mainImage {
+            max-height: 70vh;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="gallery-container" class="w-full max-w-4xl bg-white rounded-lg shadow-2xl overflow-hidden">
+        <!-- Main image display area -->
+        <figure>
+            <img id="mainImage" 
+                 src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=80" 
+                 alt="A majestic snow-capped mountain peak against a clear blue sky."
+                 class="w-full h-auto object-cover transition-opacity duration-300">
+            <figcaption id="image-caption" class="p-4 text-center bg-gray-50 text-gray-700 italic">
+                A majestic snow-capped mountain peak against a clear blue sky.
+            </figcaption>
+        </figure>
+
+        <!-- Thumbnails container -->
+        <div id="thumbnails" class="grid grid-cols-3 sm:grid-cols-6 gap-2 p-4 bg-gray-200">
+            <!-- Image 1 -->
+            <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=80" 
+                 alt="A majestic snow-capped mountain peak against a clear blue sky." 
+                 class="thumbnail w-full h-24 object-cover rounded-md cursor-pointer border-4 border-transparent hover:border-blue-500 transition-all duration-200">
+            <!-- Image 2 -->
+            <img src="https://images.unsplash.com/photo-1513407030348-c983a97b98d8?w=800&q=80" 
+                 alt="A vibrant sunset over a sprawling city skyline with glowing lights." 
+                 class="thumbnail w-full h-24 object-cover rounded-md cursor-pointer border-4 border-transparent hover:border-blue-500 transition-all duration-200">
+            <!-- Image 3 -->
+            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80" 
+                 alt="Sunlight filtering through the dense canopy of a lush green forest." 
+                 class="thumbnail w-full h-24 object-cover rounded-md cursor-pointer border-4 border-transparent hover:border-blue-500 transition-all duration-200">
+            <!-- Image 4 -->
+            <img src="https://images.unsplash.com/photo-1507525428034-b723a996f6ea?w=800&q=80" 
+                 alt="Golden sand and gentle waves on a serene tropical beach." 
+                 class="thumbnail w-full h-24 object-cover rounded-md cursor-pointer border-4 border-transparent hover:border-blue-500 transition-all duration-200">
+            <!-- Image 5 -->
+            <img src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800&q=80" 
+                 alt="The colorful green and purple lights of the Aurora Borealis in a starry night sky." 
+                 class="thumbnail w-full h-24 object-cover rounded-md cursor-pointer border-4 border-transparent hover:border-blue-500 transition-all duration-200">
+            <!-- Image 6 -->
+            <img src="https://images.unsplash.com/photo-1501426026826-31c667bdf23d?w=800&q=80" 
+                 alt="A calm lake with mist rising from the water on a cool morning." 
+                 class="thumbnail w-full h-24 object-cover rounded-md cursor-pointer border-4 border-transparent hover:border-blue-500 transition-all duration-200">
+        </div>
+    </div>
+
+    <script>
+        // Get references to the main elements
+        const mainImage = document.getElementById('mainImage');
+        const imageCaption = document.getElementById('image-caption');
+        const thumbnails = document.querySelectorAll('.thumbnail');
+        let currentAltText = mainImage.alt; // Store the alt text of the currently displayed image
+
+        /**
+         * Function to update the main image and its caption.
+         * @param {Event} event - The event object from the click listener.
+         */
+        function updateImage(event) {
+            const clickedThumbnail = event.target;
+            mainImage.style.opacity = 0; // Fade out the old image
+            
+            setTimeout(() => {
+                mainImage.src = clickedThumbnail.src;
+                mainImage.alt = clickedThumbnail.alt;
+                imageCaption.textContent = clickedThumbnail.alt;
+                currentAltText = clickedThumbnail.alt; // Update the stored alt text
+                mainImage.style.opacity = 1; // Fade in the new image
+            }, 300); // Match the CSS transition duration
+        }
+
+        /**
+         * Function to preview the image info in the caption on hover or focus.
+         * @param {Event} event - The event object from the listener.
+         */
+        function showInfo(event) {
+            imageCaption.textContent = event.target.alt;
+        }
+
+        /**
+         * Function to restore the original caption when hover or focus is lost.
+         */
+        function hideInfo() {
+            imageCaption.textContent = currentAltText;
+        }
+
+        /**
+         * This function runs on window load to make images focusable via keyboard.
+         */
+        function addTabFocus() {
+            // Log to the console to confirm the event has triggered
+            console.log("Page loaded. Adding tabindex to gallery images.");
+
+            // Loop through each thumbnail image and add the tabindex attribute
+            for (let i = 0; i < thumbnails.length; i++) {
+                thumbnails[i].setAttribute('tabindex', '0'); // '0' makes it focusable in natural order
+                // Add an event listener for the 'Enter' key to mimic a click
+                thumbnails[i].addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') {
+                        updateImage({ target: event.target });
+                    }
+                });
+            }
+        }
+
+        // Add event listeners to each thumbnail
+        thumbnails.forEach(thumbnail => {
+            // For mouse interaction
+            thumbnail.addEventListener('click', updateImage);
+            thumbnail.addEventListener('mouseover', showInfo);
+            thumbnail.addEventListener('mouseleave', hideInfo);
+
+            // For keyboard interaction (accessibility)
+            thumbnail.addEventListener('focus', showInfo);
+            thumbnail.addEventListener('blur', hideInfo);
+        });
+
+        // Add the listener for the window's onload event
+        window.addEventListener('load', addTabFocus);
+
+    </script>
+</body>
+</html>
+
